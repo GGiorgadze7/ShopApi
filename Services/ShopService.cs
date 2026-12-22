@@ -1,4 +1,5 @@
-﻿using ShopApi.Database;
+﻿using Microsoft.EntityFrameworkCore;
+using ShopApi.Database;
 using ShopApi.Dtos;
 using ShopApi.Interfaces;
 
@@ -30,7 +31,8 @@ namespace ShopApi.Services
 
         public void DeleteShop(int id)
         {
-           var shop = _db.Shops.Find(id);
+            // Products are loaded so EF clears their ShopId; otherwise the foreign key blocks the delete.
+            var shop = _db.Shops.Include(s => s.Products).FirstOrDefault(s => s.Id == id);
             if (shop != null)
             {
                 _db.Shops.Remove(shop);
